@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERSONAL OS — Персональная операционная система</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.045);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1b2537;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263449;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 64px; transition: background .2s, color .2s; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 16px; backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.06rem; display: flex; align-items: center; gap: 8px; letter-spacing: -.01em; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-info {
+      font-size: .8rem; font-weight: 600; padding: 5px 11px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
+
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 6px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    @media (max-width: 900px) { .nav-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 480px) { .nav-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px 8px; border-radius: 11px; font-weight: 600; font-size: .84rem;
+      cursor: pointer; transition: .15s; text-align: center;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+
+    .page { display: none; }
+    .page.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .card-hd {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 12px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 460px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 13px 14px; transition: border-color .15s, transform .15s;
+    }
+    .kpi:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+    .kpi-lbl { font-size: .78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: .74rem; color: var(--muted); margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: .9rem; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    textarea { min-height: 68px; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+      font-weight: 600; font-size: .85rem; cursor: pointer; transition: .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-success { background: var(--success); color: #05261c; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,.28); }
+    .btn-sm { padding: 5px 10px; font-size: .78rem; border-radius: 8px; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .73rem; font-weight: 700; }
+    .b-pri { background: var(--primary-soft); color: var(--primary); }
+    .b-ok { background: var(--success-soft); color: var(--success); }
+    .b-warn { background: var(--warning-soft); color: var(--warning); }
+    .b-err { background: var(--danger-soft); color: var(--danger); }
+
+    .prog-track { height: 9px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 6px 0; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width .25s; }
+    .prog-fill.ok { background: var(--success); }
+
+    /* Weekly Bar Chart */
+    .wk-chart {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      align-items: end; height: 175px; padding: 10px 6px 4px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .wk-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+    .wk-val { font-size: .72rem; font-weight: 700; color: var(--muted); }
+    .wk-bar-wrap { width: 100%; max-width: 34px; height: 112px; display: flex; align-items: flex-end; justify-content: center; }
+    .wk-bar {
+      width: 100%; min-height: 5px; border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--success)));
+      transition: height .25s ease;
+    }
+    .wk-bar.today { box-shadow: 0 0 0 2px var(--primary-soft); }
+    .wk-day { font-size: .76rem; font-weight: 700; }
+    .wk-date { font-size: .68rem; color: var(--muted); }
+
+    /* Days selector pills for habits */
+    .days-pick { display: flex; gap: 5px; flex-wrap: wrap; }
+    .day-chip {
+      padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700;
+      cursor: pointer; user-select: none;
+    }
+    .day-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .heatmap-365 {
+      display: grid; grid-template-columns: repeat(53, minmax(8px, 1fr)); gap: 3px;
+      overflow-x: auto; padding-bottom: 4px;
+    }
+    @media (max-width: 680px) { .heatmap-365 { grid-template-columns: repeat(26, minmax(10px, 1fr)); } }
+    .hm-cell {
+      aspect-ratio: 1 / 1; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .hm-cell.on { background: var(--success); border-color: var(--success); }
+
+    .fc-stage {
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      border-radius: 16px; padding: 26px 18px; text-align: center; min-height: 190px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; position: relative; margin-bottom: 12px;
+    }
+    .fc-word { font-size: 1.65rem; font-weight: 800; }
+    .fc-sub { font-size: .9rem; opacity: .92; margin-top: 6px; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(60px);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: .84rem; font-weight: 600; opacity: 0; transition: .22s; z-index: 90; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .muted { color: var(--muted); font-size: .82rem; }
+    .done-txt { text-decoration: line-through; color: var(--muted); }
+
+    @media print {
+      .topbar, .nav-grid, .no-print { display: none !important; }
+      .page { display: block !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">⚡ PERSONAL OS</div>
+    <div class="top-actions no-print">
+      <span class="pill-info" id="topStreak">🔥 0 дн.</span>
+      <span class="pill-info" id="topDate"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="themeBtn">🌙 Тема</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="nav-grid no-print" id="mainNav">
+    <button type="button" class="nav-btn active" data-page="dashboard">🏠 Dashboard</button>
+    <button type="button" class="nav-btn" data-page="planner">📅 Planner</button>
+    <button type="button" class="nav-btn" data-page="habits">🔁 Habits</button>
+    <button type="button" class="nav-btn" data-page="study">📚 Study</button>
+    <button type="button" class="nav-btn" data-page="languages">🌍 Languages</button>
+    <button type="button" class="nav-btn" data-page="journal">📓 Journal</button>
+    <button type="button" class="nav-btn" data-page="analytics">📈 Analytics</button>
+    <button type="button" class="nav-btn" data-page="settings">⚙️ Settings</button>
+  </nav>
+
+  <!-- 1. DASHBOARD -->
+  <section id="page-dashboard" class="page active">
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h2 id="greetingTitle" style="font-size: 1.25rem;">Здравствуйте</h2>
+          <div class="muted" id="fullDateSubtitle"></div>
+        </div>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" data-jump="planner">+ Задача / Цель</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump="study">+ Учёба</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump="languages">🧠 Слова</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-jump="journal">✍️ Дневник</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Daily Score</div>
+          <div class="kpi-val" id="kpiScore">0%</div>
+          <div class="kpi-sub" id="kpiScoreSub">Выполнено пунктов сегодня</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Daily Progress</div>
+          <div class="kpi-val" id="kpiProgress">0%</div>
+          <div class="kpi-sub">Задачи и главные дела дня</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Study Time</div>
+          <div class="kpi-val" id="kpiStudy">0 мин</div>
+          <div class="kpi-sub">Учёба за сегодня</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Languages</div>
+          <div class="kpi-val" id="kpiLang">0 мин</div>
+          <div class="kpi-sub">Языки за сегодня</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom:0;">
+        <div class="kpi"><div class="kpi-lbl">Habits</div><div class="kpi-val" id="kpiHabits">0/0</div><div class="kpi-sub">Привычки сегодня</div></div>
+        <div class="kpi"><div class="kpi-lbl">Focus</div><div class="kpi-val" id="kpiFocus">0/0</div><div class="kpi-sub">Главные дела дня</div></div>
+        <div class="kpi"><div class="kpi-lbl">Streak</div><div class="kpi-val" id="kpiStreak">0 дн.</div><div class="kpi-sub">Серия активности</div></div>
+        <div class="kpi"><div class="kpi-lbl">Due Cards</div><div class="kpi-val" id="kpiDueCards">0</div><div class="kpi-sub">Слов к повторению</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Today’s Tasks (до 3 главных дел)</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input id="dashFocusInput" placeholder="Добавить главную задачу дня..." />
+          <button type="button" class="btn btn-primary btn-sm" id="dashAddFocusBtn">Добавить</button>
+        </div>
+        <div class="list" id="dashFocusList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Недельная активность</span>
+          <span class="muted" id="dashWeekTotal">0 мин за 7 дней</span>
+        </div>
+        <div id="dashWeekChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PLANNER & GOALS -->
+  <section id="page-planner" class="page">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">📅 Задачи (День / Неделя / Месяц)</span></div>
+        <form id="taskForm">
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div><label>Название</label><input id="taskTitle" required placeholder="Например: Конспект лекции" /></div>
+            <div><label>Горизонт</label>
+              <select id="taskHorizon">
+                <option value="day">День</option>
+                <option value="week">Неделя</option>
+                <option value="month">Месяц</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>Дата / Дедлайн</label><input type="date" id="taskDate" /></div>
+            <div><label>Приоритет</label>
+              <select id="taskPriority">
+                <option value="medium">Средний</option>
+                <option value="high">Высокий</option>
+                <option value="low">Низкий</option>
+              </select>
+            </div>
+            <div><label>План (мин)</label><input type="number" id="taskPlannedMin" min="0" value="30" /></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label>Категория</label>
+              <select id="taskCategory">
+                <option>University</option><option>English</option><option>Turkish</option>
+                <option>Korean</option><option>Arabic</option><option>German</option>
+                <option>Reading</option><option>Chess</option><option>Other</option>
+              </select>
+            </div>
+            <div><label>Связь с целью</label><select id="taskGoalSelect"><option value="">Без привязки</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label>Факт (мин)</label><input type="number" id="taskActualMin" min="0" value="0" /></div>
+            <div><label>Повтор</label>
+              <select id="taskRepeat">
+                <option value="none">Не повторять</option>
+                <option value="daily">Ежедневно</option>
+                <option value="weekly">Еженедельно</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить задачу</button>
+        </form>
+
+        <div style="display:flex; gap:6px; margin:12px 0; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm task-f" data-hf="all">Все</button>
+          <button type="button" class="btn btn-secondary btn-sm task-f" data-hf="day">День</button>
+          <button type="button" class="btn btn-secondary btn-sm task-f" data-hf="week">Неделя</button>
+          <button type="button" class="btn btn-secondary btn-sm task-f" data-hf="month">Месяц</button>
+        </div>
+        <div class="list" id="taskList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🎯 Цели (Yearly / Monthly / Weekly)</span></div>
+        <form id="goalForm">
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div><label>Название цели</label><input id="goalTitle" required placeholder="Например: IELTS 7.0" /></div>
+            <div><label>Уровень</label>
+              <select id="goalLevel">
+                <option value="yearly">Yearly (Годовая)</option>
+                <option value="monthly">Monthly (Месячная)</option>
+                <option value="weekly">Weekly (Недельная)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>Категория</label><input id="goalCategory" value="Study" /></div>
+            <div><label>Дедлайн</label><input type="date" id="goalDeadline" /></div>
+            <div><label>Приоритет</label>
+              <select id="goalPriority"><option value="high">Высокий</option><option value="medium">Средний</option><option value="low">Низкий</option></select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>Текущее</label><input type="number" id="goalCurrent" min="0" value="0" /></div>
+            <div><label>Цель</label><input type="number" id="goalTarget" min="1" value="100" /></div>
+            <div><label>Режим расчёта</label>
+              <select id="goalAutoCalc">
+                <option value="manual">Ручной</option>
+                <option value="subgoals">По подцелям</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;"><label>Описание</label><input id="goalDesc" placeholder="Краткое описание..." /></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Создать цель</button>
+        </form>
+        <div class="list" id="goalList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HABITS -->
+  <section id="page-habits" class="page">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">🔁 Новая привычка</span>
+        <span class="muted">Просто выбери название и дни, когда хочешь её делать</span>
+      </div>
+      <form id="habitForm">
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label>Название</label><input id="habitName" required placeholder="Например: Чтение 20 мин" /></div>
+          <div><label>Категория</label>
+            <select id="habitCat">
+              <option>Reading</option><option>English</option><option>Turkish</option>
+              <option>Korean</option><option>Arabic</option><option>German</option>
+              <option>Chess</option><option>University</option><option>Other</option>
+            </select>
+          </div>
+          <div><label>Напоминание (необязательно)</label><input type="time" id="habitReminder" /></div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>В какие дни делать</label>
+          <div class="days-pick" id="habitDaysPick">
+            <button type="button" class="day-chip active" data-day="1">Пн</button>
+            <button type="button" class="day-chip active" data-day="2">Вт</button>
+            <button type="button" class="day-chip active" data-day="3">Ср</button>
+            <button type="button" class="day-chip active" data-day="4">Чт</button>
+            <button type="button" class="day-chip active" data-day="5">Пт</button>
+            <button type="button" class="day-chip active" data-day="6">Сб</button>
+            <button type="button" class="day-chip active" data-day="0">Вс</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;"><label>Комментарий / цель (необязательно)</label><input id="habitDesc" placeholder="Например: Перед сном без телефона" /></div>
+        <button type="submit" class="btn btn-primary" id="habitSubmitBtn">Добавить привычку</button>
+        <button type="button" class="btn btn-secondary" id="habitCancelBtn" style="display:none;">Отмена</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Привычки сегодня</span>
+        <span class="muted" id="habitsSummaryBadge">0 из 0 выполнено</span>
+      </div>
+      <div class="list" id="habitsTodayList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">🟩 Календарь привычки за год (365 дней)</span>
+        <select id="heatmapHabitSelect" style="width:auto;"></select>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">Нажми на любой квадратик, чтобы отметить или снять выполнение за этот день.</div>
+      <div class="heatmap-365" id="habitHeatmap365"></div>
+    </div>
+  </section>
+
+  <!-- 4. STUDY LOG (MANUAL ENTRY) -->
+  <section id="page-study" class="page">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">📚 Учёт учёбы (вручную)</span>
+        <span class="muted">Без таймера — просто укажи, сколько сегодня позанималась</span>
+      </div>
+
+      <form id="studyLogForm">
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label>Дата</label><input type="date" id="studyDate" /></div>
+          <div><label>Категория</label>
+            <select id="studyCat">
+              <option>University</option><option>English</option><option>Turkish</option>
+              <option>Korean</option><option>Arabic</option><option>German</option>
+              <option>Reading</option><option>Chess</option><option>Other</option>
+            </select>
+          </div>
+          <div><label>Предмет / тема</label><input id="studySubject" required placeholder="Например: Грамматика / Лекция" /></div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label>Минуты</label><input type="number" id="studyMinutes" min="0" value="30" /></div>
+          <div><label>Или часы (прибавятся к минутам)</label><input type="number" id="studyHours" min="0" step="0.5" value="0" /></div>
+          <div><label>Привязать к задаче</label><select id="studyTaskSelect"><option value="">Без привязки</option></select></div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>Заметка об уроке / прогрессе</label>
+          <input id="studyNote" placeholder="Что разобрала, какие темы закрепила..." />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="studySubmitBtn">Сохранить учебную запись</button>
+        <button type="button" class="btn btn-secondary" id="studyCancelEditBtn" style="display:none;">Отмена</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Записи об учёбе</span>
+        <span class="muted" id="studyTotalBadge"></span>
+      </div>
+      <div class="list" id="studySessionsList"></div>
+    </div>
+  </section>
+
+  <!-- 5. LANGUAGES -->
+  <section id="page-languages" class="page">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🌟 Word of the Day</span></div>
+        <div id="wotdBox" class="muted">Добавьте слова в словарь, чтобы видеть слово дня из вашей базы.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">🎓 Language Dashboard & CEFR</span>
+          <div style="display:flex; gap:6px;">
+            <input id="newLangInput" placeholder="Новый язык..." style="width:130px; padding:5px 8px; font-size:.8rem;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="addLangBtn">+ Язык</button>
+          </div>
+        </div>
+        <div id="langDashboardList" class="list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">🧠 Spaced Repetition (SM-2) & Exam Mode</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="langSelectFilter" style="width:auto; padding:5px 9px; font-size:.82rem;"></select>
+          <button type="button" class="btn btn-primary btn-sm" id="modeSm2Btn">Карточки SM-2</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="modeExamBtn">Режим экзамена</button>
+        </div>
+      </div>
+
+      <div id="sm2Area">
+        <div class="fc-stage" id="sm2Stage">
+          <div id="sm2Front" class="fc-word">Нет карточек</div>
+          <div id="sm2Sub" class="fc-sub"></div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="sm2SpeakBtn">🔊 Озвучить</button>
+          <button type="button" class="btn btn-danger btn-sm" data-q="1">Again (не помню)</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-q="2">Hard (сложно)</button>
+          <button type="button" class="btn btn-primary btn-sm" data-q="4">Good (помню)</button>
+          <button type="button" class="btn btn-success btn-sm" data-q="5">Easy (легко)</button>
+        </div>
+        <div class="muted" style="text-align:center; margin-top:8px;" id="sm2Meta"></div>
+      </div>
+
+      <div id="examArea" style="display:none;">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label>Вопросов</label><input type="number" id="examCount" min="2" max="30" value="5" /></div>
+          <div><label>Направление</label>
+            <select id="examDir">
+              <option value="word-to-trans">Слово → Перевод</option>
+              <option value="trans-to-word">Перевод → Слово</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" id="startExamBtn" style="width:100%;">Начать экзамен</button>
+          </div>
+        </div>
+        <div id="examQuestionBox"></div>
+        <div id="examHistoryList" class="list" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Добавить слово в словарь</span></div>
+      <form id="addCardForm">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label>Слово / фраза</label><input id="newCardWord" required /></div>
+          <div><label>Перевод</label><input id="newCardTrans" required /></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label>Язык</label><select id="newCardLang"></select></div>
+          <div><label>Транскрипция</label><input id="newCardIpa" /></div>
+          <div><label>Пример</label><input id="newCardEx" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Добавить карточку</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6. JOURNAL -->
+  <section id="page-journal" class="page">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">📓 Новая запись дневника</span></div>
+      <form id="journalForm">
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label>Дата</label><input type="date" id="jDate" /></div>
+          <div><label>Настроение</label>
+            <select id="jMood">
+              <option value="success">✅ Успех / подъём</option>
+              <option value="neutral">😐 Ровно</option>
+              <option value="fail">⚠️ Сложно / спад</option>
+            </select>
+          </div>
+          <div><label>Энергия (1–10)</label><input type="number" id="jEnergy" min="1" max="10" value="7" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label>Достижения</label><input id="jWins" placeholder="Что получилось..." /></div>
+          <div><label>Трудности</label><input id="jChallenges" placeholder="Что мешало..." /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label>Главные события</label><input id="jEvents" placeholder="Ключевые моменты дня..." /></div>
+          <div><label>Благодарность</label><input id="jGratitude" placeholder="За что благодарен..." /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label>Выводы</label><input id="jLessons" placeholder="Главный вывод..." /></div>
+          <div><label>Планы на завтра</label><input id="jTomorrow" placeholder="Первый шаг завтра..." /></div>
+        </div>
+        <div style="margin-bottom:10px;"><label>Заметка</label><textarea id="jNote" required placeholder="Подробности дня..."></textarea></div>
+        <button type="submit" class="btn btn-primary">Сохранить запись</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">История записей</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="date" id="jFilterDate" style="width:auto; padding:5px 8px; font-size:.8rem;" />
+          <input id="jSearch" placeholder="Поиск по дневнику..." style="width:180px; padding:5px 9px; font-size:.8rem;" />
+        </div>
+      </div>
+      <div class="list" id="journalList"></div>
+    </div>
+  </section>
+
+  <!-- 7. ANALYTICS -->
+  <section id="page-analytics" class="page">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">📈 Аналитика и графики</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm ap-btn" data-days="7">7 дней</button>
+          <button type="button" class="btn btn-secondary btn-sm ap-btn" data-days="30">30 дней</button>
+          <button type="button" class="btn btn-secondary btn-sm ap-btn" data-days="90">90 дней</button>
+          <button type="button" class="btn btn-secondary btn-sm ap-btn" data-days="365">Год</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div><label>Время учёбы по дням (мин)</label><div id="chartStudyDays"></div></div>
+        <div><label>Распределение времени по категориям</label><div id="chartCategories"></div></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Выполнение привычек за период</label><div id="chartHabits"></div></div>
+        <div><label>Прогресс целей</label><div id="chartGoals"></div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🗓 Месячный отчёт (vs прошлый месяц)</span></div>
+        <div id="monthlyReportBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title">🏆 Личные рекорды</span></div>
+        <div id="recordsBox" class="list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">📝 Weekly Review</span></div>
+      <div id="weeklyReviewSummary" class="muted" style="margin-bottom:8px;"></div>
+      <textarea id="weeklyReviewNotes" placeholder="Выводы и планы на следующую неделю..."></textarea>
+      <button type="button" class="btn btn-primary btn-sm" id="saveReviewBtn" style="margin-top:8px;">Сохранить обзор недели</button>
+    </div>
+  </section>
+
+  <!-- 8. SETTINGS & BACKUP -->
+  <section id="page-settings" class="page">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">💾 Резервная копия (JSON) & PDF</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-primary btn-sm" id="exportBtn">⬇ Экспорт JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="printPdfBtn">🖨 Печать / Сохранить PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="notifPermBtn">🔔 Разрешить уведомления</button>
+      </div>
+      <label>Импорт JSON</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="file" id="importFile" accept=".json,application/json" style="flex:1;" />
+        <select id="importMode" style="width:auto;"><option value="merge">Объединить</option><option value="replace">Заменить</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" id="importBtn">⬆ Импорт</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'personal_os_state_v2';
+const DEFAULT_LANGS = [
+  { code: 'English', name: 'English', currentCefr: 'B1', targetCefr: 'C1', grammar: 60, reading: 65, listening: 55, writing: 50 },
+  { code: 'Turkish', name: 'Turkish', currentCefr: 'A1', targetCefr: 'B2', grammar: 25, reading: 30, listening: 20, writing: 20 },
+  { code: 'Korean', name: 'Korean', currentCefr: 'A0', targetCefr: 'B1', grammar: 10, reading: 15, listening: 10, writing: 10 },
+  { code: 'Arabic', name: 'Arabic', currentCefr: 'A0', targetCefr: 'B2', grammar: 15, reading: 25, listening: 15, writing: 10 },
+  { code: 'German', name: 'German', currentCefr: 'A0', targetCefr: 'B1', grammar: 10, reading: 10, listening: 10, writing: 10 }
+];
+
+function todayISO() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function addDaysISO(delta) {
+  const d = new Date();
+  d.setDate(d.getDate() + delta);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function fmtRu(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function safeParse(raw, fallback) {
+  try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+}
+
+function createEmptyState(dark = false) {
+  return {
+    dark,
+    focusByDate: {},
+    tasks: [],
+    goals: [],
+    habits: [],
+    habitLogs: {},
+    studySessions: [],
+    languages: [...DEFAULT_LANGS],
+    cards: [],
+    examHistory: [],
+    journal: [],
+    weeklyReviews: {},
+    analyticsDays: 7
+  };
+}
+
+function loadState() {
+  const existing = safeParse(localStorage.getItem(STORAGE_KEY), null);
+  if (existing && typeof existing === 'object') {
+    return { ...createEmptyState(false), ...existing };
+  }
+  const fromProfile = safeParse(localStorage.getItem('personal_os_profile_data_v1_p_main'), null);
+  if (fromProfile && typeof fromProfile === 'object') {
+    const restored = { ...createEmptyState(false), ...fromProfile };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
+    return restored;
+  }
+  return createEmptyState(false);
+}
+
+let db = loadState();
+
+function saveDb() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch {
+    showToast('Ошибка сохранения в localStorage');
+  }
+}
+
+function openPage(pageId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+  renderAll();
+}
+document.getElementById('mainNav').addEventListener('click', e => {
+  const btn = e.target.closest('.nav-btn');
+  if (btn) openPage(btn.dataset.page);
+});
+document.addEventListener('click', e => {
+  const jump = e.target.closest('[data-jump]');
+  if (jump) openPage(jump.dataset.jump);
+});
+
+function applyTheme() {
+  document.body.classList.toggle('dark', !!db.dark);
+  document.getElementById('themeBtn').textContent = db.dark ? '☀️ Светлая' : '🌙 Тема';
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  db.dark = !db.dark;
+  saveDb();
+  applyTheme();
+});
+
+function getActiveDatesSet() {
+  const set = new Set();
+  db.journal.forEach(j => j.date && set.add(j.date));
+  db.studySessions.forEach(s => s.date && set.add(s.date));
+  db.tasks.filter(t => t.done && t.date).forEach(t => set.add(t.date));
+  Object.entries(db.habitLogs || {}).forEach(([date, map]) => {
+    if (map && Object.values(map).some(v => v && v.done)) set.add(date);
+  });
+  return set;
+}
+function calcStreak() {
+  const set = getActiveDatesSet();
+  let streak = 0;
+  let offset = set.has(todayISO()) ? 0 : -1;
+  while (set.has(addDaysISO(offset))) {
+    streak++;
+    offset--;
+  }
+  return streak;
+}
+
+/* Dashboard */
+function getTodayFocus() {
+  const t = todayISO();
+  if (!Array.isArray(db.focusByDate[t])) db.focusByDate[t] = [];
+  return db.focusByDate[t];
+}
+
+document.getElementById('dashAddFocusBtn').addEventListener('click', () => {
+  const inp = document.getElementById('dashFocusInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const list = getTodayFocus();
+  if (list.length >= 3) { showToast('Максимум 3 главных дела на день'); return; }
+  list.push({ id: 'f_' + Date.now(), text, done: false });
+  inp.value = '';
+  saveDb();
+  renderDashboard();
+});
+
+function renderDashboard() {
+  const now = new Date();
+  const hr = now.getHours();
+  const greet = hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
+  document.getElementById('greetingTitle').textContent = greet;
+  document.getElementById('fullDateSubtitle').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('topDate').textContent = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+
+  const streak = calcStreak();
+  document.getElementById('topStreak').textContent = `🔥 ${streak} дн.`;
+  document.getElementById('kpiStreak').textContent = `${streak} дн.`;
+
+  const t = todayISO();
+  const focusList = getTodayFocus();
+  const focusDone = focusList.filter(x => x.done).length;
+  document.getElementById('kpiFocus').textContent = `${focusDone}/${focusList.length}`;
+
+  const todayTasks = db.tasks.filter(x => x.date === t);
+  const tasksDone = todayTasks.filter(x => x.done).length;
+  const planTotal = focusList.length + todayTasks.length;
+  const planDone = focusDone + tasksDone;
+  const dailyProgress = planTotal ? Math.round((planDone / planTotal) * 100) : 0;
+  document.getElementById('kpiProgress').textContent = `${dailyProgress}%`;
+
+  const todaySessions = db.studySessions.filter(s => s.date === t);
+  const studyMin = todaySessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+  const langCodes = new Set(db.languages.map(l => l.code));
+  const langMin = todaySessions.filter(s => langCodes.has(s.category)).reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+  document.getElementById('kpiStudy').textContent = `${studyMin} мин`;
+  document.getElementById('kpiLang').textContent = `${langMin} мин`;
+
+  const scheduledHabits = db.habits.filter(h => isHabitScheduledOnDate(h, t));
+  const doneHabits = scheduledHabits.filter(h => !!(db.habitLogs[t] && db.habitLogs[t][h.id] && db.habitLogs[t][h.id].done)).length;
+  document.getElementById('kpiHabits').textContent = `${doneHabits}/${scheduledHabits.length}`;
+
+  const dueCards = db.cards.filter(c => (c.nextReview || todayISO()) <= t).length;
+  document.getElementById('kpiDueCards').textContent = String(dueCards);
+
+  // Понятный Daily Score: доля выполненных пунктов из того, что реально задано на день (главные дела + задачи дня + привычки дня + учёт учёбы если >= 15 мин)
+  const checkableTotal = focusList.length + todayTasks.length + scheduledHabits.length + (studyMin > 0 ? 1 : 0);
+  const checkableDone = focusDone + tasksDone + doneHabits + (studyMin >= 15 ? 1 : 0);
+  const score = checkableTotal ? Math.round((checkableDone / checkableTotal) * 100) : 0;
+  document.getElementById('kpiScore').textContent = `${score}%`;
+  document.getElementById('kpiScoreSub').textContent = checkableTotal
+    ? `Выполнено ${checkableDone} из ${checkableTotal} пунктов дня`
+    : 'Добавь дела или привычки на сегодня';
+
+  const fWrap = document.getElementById('dashFocusList');
+  fWrap.innerHTML = focusList.length ? '' : '<div class="muted">Главные задачи на сегодня ещё не добавлены.</div>';
+  focusList.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'row-item';
+    row.innerHTML = `<label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;flex:1;">
+      <input type="checkbox" ${item.done ? 'checked' : ''} style="width:auto;" />
+      <span class="${item.done ? 'done-txt' : ''}">${esc(item.text)}</span>
+    </label><button type="button" class="btn btn-danger btn-sm">✕</button>`;
+    row.querySelector('input').addEventListener('change', e => { item.done = e.target.checked; saveDb(); renderDashboard(); });
+    row.querySelector('button').addEventListener('click', () => { focusList.splice(i, 1); saveDb(); renderDashboard(); });
+    fWrap.appendChild(row);
+  });
+
+  // Недельная активность — столбики за последние 7 дней
+  const wkWrap = document.getElementById('dashWeekChart');
+  const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const daysData = [];
+  for (let i = -6; i <= 0; i++) {
+    const dIso = addDaysISO(i);
+    const mins = db.studySessions.filter(s => s.date === dIso).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+    const dt = new Date(dIso + 'T12:00:00');
+    daysData.push({
+      dIso,
+      mins,
+      dayLabel: dayNames[dt.getDay()],
+      shortDate: `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}`,
+      isToday: dIso === t
+    });
+  }
+  const total7 = daysData.reduce((a, x) => a + x.mins, 0);
+  document.getElementById('dashWeekTotal').textContent = `${total7} мин за 7 дней`;
+  const maxMins = Math.max(30, ...daysData.map(x => x.mins));
+
+  wkWrap.innerHTML = `<div class="wk-chart">${daysData.map(x => {
+    const hPct = x.mins > 0 ? Math.max(10, Math.round((x.mins / maxMins) * 100)) : 4;
+    return `<div class="wk-col" title="${fmtRu(x.dIso)}: ${x.mins} мин">
+      <div class="wk-val">${x.mins > 0 ? x.mins + 'м' : '—'}</div>
+      <div class="wk-bar-wrap"><div class="wk-bar ${x.isToday ? 'today' : ''}" style="height:${hPct}%;"></div></div>
+      <div class="wk-day">${x.dayLabel}</div>
+      <div class="wk-date">${x.shortDate}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* Planner & Goals */
+let taskHorizonFilter = 'all';
+let editingTaskId = null;
+document.getElementById('taskDate').value = todayISO();
+
+document.querySelectorAll('.task-f').forEach(b => {
+  b.addEventListener('click', () => { taskHorizonFilter = b.dataset.hf; renderTasks(); });
+});
+
+document.getElementById('taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById('taskTitle').value.trim(),
+    horizon: document.getElementById('taskHorizon').value,
+    date: document.getElementById('taskDate').value || todayISO(),
+    priority: document.getElementById('taskPriority').value,
+    plannedMin: Math.max(0, Number(document.getElementById('taskPlannedMin').value) || 0),
+    actualMin: Math.max(0, Number(document.getElementById('taskActualMin').value) || 0),
+    category: document.getElementById('taskCategory').value,
+    goalId: document.getElementById('taskGoalSelect').value || '',
+    repeat: document.getElementById('taskRepeat').value
+  };
+
+  if (editingTaskId) {
+    const idx = db.tasks.findIndex(x => x.id === editingTaskId);
+    if (idx !== -1) db.tasks[idx] = { ...db.tasks[idx], ...payload };
+    editingTaskId = null;
+    showToast('Задача обновлена');
+  } else {
+    db.tasks.unshift({ id: 't_' + Date.now(), ...payload, done: false });
+    showToast('Задача добавлена');
+  }
+
+  document.getElementById('taskTitle').value = '';
+  document.getElementById('taskActualMin').value = '0';
+  saveDb();
+  renderAll();
+});
+
+function renderTasks() {
+  const sel = document.getElementById('taskGoalSelect');
+  sel.innerHTML = '<option value="">Без привязки</option>' + db.goals.map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');
+
+  const stSel = document.getElementById('studyTaskSelect');
+  stSel.innerHTML = '<option value="">Без привязки</option>' + db.tasks.filter(t => !t.done).map(t => `<option value="${esc(t.id)}">${esc(t.title)} (${t.actualMin}/${t.plannedMin}м)</option>`).join('');
+
+  const list = document.getElementById('taskList');
+  const items = db.tasks.filter(t => taskHorizonFilter === 'all' || t.horizon === taskHorizonFilter);
+  list.innerHTML = items.length ? '' : '<div class="muted">Задач пока нет.</div>';
+  items.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'row-item';
+    div.innerHTML = `<div style="flex:1;">
+      <label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;">
+        <input type="checkbox" ${t.done ? 'checked' : ''} style="width:auto;" />
+        <strong class="${t.done ? 'done-txt' : ''}">${esc(t.title)}</strong>
+      </label>
+      <div class="muted" style="margin-top:4px;">${esc(t.horizon)} • ${fmtRu(t.date)} • ${esc(t.category)} • план ${t.plannedMin}м / факт ${t.actualMin}м</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-secondary btn-sm edit-t">✎</button>
+      <button type="button" class="btn btn-danger btn-sm del-t">✕</button>
+    </div>`;
+
+    div.querySelector('input').addEventListener('change', e => {
+      t.done = e.target.checked;
+      if (t.done && t.goalId) {
+        const g = db.goals.find(x => x.id === t.goalId);
+        if (g && g.autoCalc !== 'subgoals') {
+          g.current = Math.min(g.target, (Number(g.current) || 0) + 1);
+          g.history = g.history || [];
+          g.history.push({ date: todayISO(), val: g.current });
+        }
+      }
+      saveDb(); renderAll();
+    });
+    div.querySelector('.edit-t').addEventListener('click', () => {
+      editingTaskId = t.id;
+      document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskHorizon').value = t.horizon;
+      document.getElementById('taskDate').value = t.date;
+      document.getElementById('taskPriority').value = t.priority;
+      document.getElementById('taskPlannedMin').value = t.plannedMin;
+      document.getElementById('taskActualMin').value = t.actualMin;
+      document.getElementById('taskCategory').value = t.category;
+      document.getElementById('taskGoalSelect').value = t.goalId || '';
+      document.getElementById('taskRepeat').value = t.repeat || 'none';
+      showToast('Редактирование задачи');
+    });
+    div.querySelector('.del-t').addEventListener('click', () => {
+      db.tasks = db.tasks.filter(x => x.id !== t.id);
+      if (editingTaskId === t.id) editingTaskId = null;
+      saveDb(); renderAll();
+    });
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('goalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  db.goals.unshift({
+    id: 'g_' + Date.now(),
+    title: document.getElementById('goalTitle').value.trim(),
+    level: document.getElementById('goalLevel').value,
+    category: document.getElementById('goalCategory').value.trim() || 'General',
+    deadline: document.getElementById('goalDeadline').value || '',
+    priority: document.getElementById('goalPriority').value,
+    current: Number(document.getElementById('goalCurrent').value) || 0,
+    target: Math.max(1, Number(document.getElementById('goalTarget').value) || 100),
+    autoCalc: document.getElementById('goalAutoCalc').value,
+    desc: document.getElementById('goalDesc').value.trim(),
+    subgoals: [],
+    history: [{ date: todayISO(), val: Number(document.getElementById('goalCurrent').value) || 0 }]
+  });
+  document.getElementById('goalTitle').value = '';
+  document.getElementById('goalDesc').value = '';
+  saveDb(); renderGoals(); renderTasks(); showToast('Цель создана');
+});
+
+function getGoalProgressPct(g) {
+  if (g.autoCalc === 'subgoals' && Array.isArray(g.subgoals) && g.subgoals.length) {
+    const sumCurrent = g.subgoals.reduce((a, s) => a + (Number(s.current) || 0), 0);
+    const sumTarget = g.subgoals.reduce((a, s) => a + Math.max(1, Number(s.target) || 1), 0);
+    return Math.min(100, Math.round((sumCurrent / sumTarget) * 100));
+  }
+  return Math.min(100, Math.round(((Number(g.current) || 0) / Math.max(1, Number(g.target) || 1)) * 100));
+}
+
+function renderGoals() {
+  const wrap = document.getElementById('goalList');
+  wrap.innerHTML = db.goals.length ? '' : '<div class="muted">Целей пока нет.</div>';
+  db.goals.forEach(g => {
+    const pct = getGoalProgressPct(g);
+    const subs = Array.isArray(g.subgoals) ? g.subgoals : [];
+    const div = document.createElement('div');
+    div.className = 'row-item';
+    div.style.flexDirection = 'column';
+    div.style.alignItems = 'stretch';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;width:100%;gap:8px;">
+      <div><strong>${esc(g.title)}</strong> <span class="badge b-pri">${esc(g.level)}</span> <span class="muted">(${pct}%)</span></div>
+      <button type="button" class="btn btn-danger btn-sm del-g">✕</button>
+    </div>
+    ${g.desc ? `<div class="muted">${esc(g.desc)}</div>` : ''}
+    <div class="prog-track" style="width:100%;"><div class="prog-fill ${pct >= 100 ? 'ok' : ''}" style="width:${pct}%;"></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;width:100%;">
+      ${g.autoCalc !== 'subgoals' ? `<button type="button" class="btn btn-secondary btn-sm step-g">+1 шаг (${g.current}/${g.target})</button>` : ''}
+      <input class="sub-title" placeholder="Подцель (напр. Reading)" style="width:150px;padding:4px 8px;font-size:.78rem;" />
+      <input class="sub-val" type="number" value="12" style="width:65px;padding:4px 8px;font-size:.78rem;" />
+      <input class="sub-max" type="number" value="30" style="width:65px;padding:4px 8px;font-size:.78rem;" />
+      <button type="button" class="btn btn-secondary btn-sm add-sub">+ Подцель</button>
+    </div>
+    ${subs.length ? `<div class="muted" style="margin-top:4px;">${subs.map(s => `• ${esc(s.title)}: ${s.current}/${s.target}`).join(' | ')}</div>` : ''}`;
+
+    const stepBtn = div.querySelector('.step-g');
+    if (stepBtn) {
+      stepBtn.addEventListener('click', () => {
+        g.current = Math.min(g.target, (Number(g.current) || 0) + 1);
+        g.history = g.history || [];
+        g.history.push({ date: todayISO(), val: g.current });
+        saveDb(); renderGoals();
+      });
+    }
+    div.querySelector('.add-sub').addEventListener('click', () => {
+      const st = div.querySelector('.sub-title').value.trim();
+      const sv = Number(div.querySelector('.sub-val').value) || 0;
+      const sm = Math.max(1, Number(div.querySelector('.sub-max').value) || 1);
+      if (!st) return;
+      g.subgoals = g.subgoals || [];
+      g.subgoals.push({ title: st, current: sv, target: sm });
+      saveDb(); renderGoals();
+    });
+    div.querySelector('.del-g').addEventListener('click', () => {
+      db.goals = db.goals.filter(x => x.id !== g.id);
+      saveDb(); renderGoals(); renderTasks();
+    });
+    wrap.appendChild(div);
+  });
+}
+
+/* Habits (простые и понятные) */
+let editingHabitId = null;
+
+document.getElementById('habitDaysPick').addEventListener('click', e => {
+  const chip = e.target.closest('.day-chip');
+  if (!chip) return;
+  chip.classList.toggle('active');
+  if (!document.querySelector('#habitDaysPick .day-chip.active')) {
+    chip.classList.add('active');
+    showToast('Выбери хотя бы один день недели');
+  }
+});
+
+function getSelectedHabitDays() {
+  return [...document.querySelectorAll('#habitDaysPick .day-chip.active')].map(c => Number(c.dataset.day));
+}
+
+function setSelectedHabitDays(daysArr) {
+  const set = new Set(Array.isArray(daysArr) && daysArr.length ? daysArr : [1,2,3,4,5,6,0]);
+  document.querySelectorAll('#habitDaysPick .day-chip').forEach(c => {
+    c.classList.toggle('active', set.has(Number(c.dataset.day)));
+  });
+}
+
+function isHabitScheduledOnDate(habit, isoDate) {
+  const d = new Date(isoDate + 'T12:00:00');
+  const dow = d.getDay(); // 0=Вс..6=Сб
+  if (Array.isArray(habit.days) && habit.days.length) {
+    return habit.days.includes(dow);
+  }
+  const dayIdx = (dow + 6) % 7;
+  const activeCount = Math.min(7, Math.max(1, Number(habit.daysPerWeek) || 7));
+  return dayIdx < activeCount;
+}
+
+function getHabitStreak(habitId) {
+  let cnt = 0;
+  let offset = (db.habitLogs[todayISO()] && db.habitLogs[todayISO()][habitId] && db.habitLogs[todayISO()][habitId].done) ? 0 : -1;
+  while (db.habitLogs[addDaysISO(offset)] && db.habitLogs[addDaysISO(offset)][habitId] && db.habitLogs[addDaysISO(offset)][habitId].done) {
+    cnt++;
+    offset--;
+  }
+  return cnt;
+}
+
+function resetHabitForm() {
+  editingHabitId = null;
+  document.getElementById('habitName').value = '';
+  document.getElementById('habitDesc').value = '';
+  document.getElementById('habitReminder').value = '';
+  setSelectedHabitDays([1,2,3,4,5,6,0]);
+  document.getElementById('habitSubmitBtn').textContent = 'Добавить привычку';
+  document.getElementById('habitCancelBtn').style.display = 'none';
+}
+
+document.getElementById('habitCancelBtn').addEventListener('click', resetHabitForm);
+
+document.getElementById('habitForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const days = getSelectedHabitDays();
+  const payload = {
+    name: document.getElementById('habitName').value.trim(),
+    category: document.getElementById('habitCat').value,
+    days,
+    daysPerWeek: days.length,
+    reminder: document.getElementById('habitReminder').value || '',
+    desc: document.getElementById('habitDesc').value.trim()
+  };
+
+  if (editingHabitId) {
+    const idx = db.habits.findIndex(x => x.id === editingHabitId);
+    if (idx !== -1) db.habits[idx] = { ...db.habits[idx], ...payload };
+    showToast('Привычка обновлена');
+  } else {
+    db.habits.unshift({ id: 'h_' + Date.now(), ...payload });
+    showToast('Привычка добавлена');
+  }
+
+  resetHabitForm();
+  saveDb(); renderHabits(); renderDashboard();
+});
+
+function renderHabits() {
+  const t = todayISO();
+  const wrap = document.getElementById('habitsTodayList');
+  wrap.innerHTML = db.habits.length
+    ? ''
+    : '<div class="muted">Привычек пока нет. Добавь первую сверху — например, «Чтение» или «Вода».</div>';
+
+  const sel = document.getElementById('heatmapHabitSelect');
+  const prevSel = sel.value;
+  sel.innerHTML = db.habits.map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+  if (prevSel && db.habits.some(h => h.id === prevSel)) sel.value = prevSel;
+
+  const schedToday = db.habits.filter(h => isHabitScheduledOnDate(h, t));
+  const doneToday = schedToday.filter(h => !!(db.habitLogs[t] && db.habitLogs[t][h.id] && db.habitLogs[t][h.id].done)).length;
+  document.getElementById('habitsSummaryBadge').textContent = `${doneToday} из ${schedToday.length} на сегодня`;
+
+  const dayShort = { 1:'Пн', 2:'Вт', 3:'Ср', 4:'Чт', 5:'Пт', 6:'Сб', 0:'Вс' };
+
+  db.habits.forEach(h => {
+    const sched = isHabitScheduledOnDate(h, t);
+    const done = !!(db.habitLogs[t] && db.habitLogs[t][h.id] && db.habitLogs[t][h.id].done);
+    const hStreak = getHabitStreak(h.id);
+    const daysText = (Array.isArray(h.days) && h.days.length === 7)
+      ? 'Каждый день'
+      : (Array.isArray(h.days) && h.days.length ? h.days.map(d => dayShort[d]).join(', ') : `${h.daysPerWeek || 7} дн./нед.`);
+
+    const div = document.createElement('div');
+    div.className = 'row-item';
+    div.innerHTML = `<div style="flex:1;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong class="${done ? 'done-txt' : ''}">${esc(h.name)}</strong>
+        <span class="badge b-pri">${esc(h.category)}</span>
+        ${hStreak > 0 ? `<span class="badge b-ok">🔥 ${hStreak} дн.</span>` : ''}
+        ${!sched ? `<span class="badge b-warn">Не по плану сегодня</span>` : ''}
+      </div>
+      <div class="muted" style="margin-top:3px;">${daysText}${h.reminder ? ' • ⏰ ' + esc(h.reminder) : ''}${h.desc ? ' • ' + esc(h.desc) : ''}</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn ${done ? 'btn-success' : 'btn-primary'} btn-sm toggle-h">${done ? '✔ Сделано' : 'Отметить'}</button>
+      <button type="button" class="btn btn-secondary btn-sm edit-h">✎</button>
+      <button type="button" class="btn btn-danger btn-sm del-h">✕</button>
+    </div>`;
+
+    div.querySelector('.toggle-h').addEventListener('click', () => {
+      db.habitLogs[t] = db.habitLogs[t] || {};
+      const nextDone = !done;
+      db.habitLogs[t][h.id] = { done: nextDone, val: nextDone ? 1 : 0 };
+      saveDb(); renderHabits(); renderDashboard();
+    });
+    div.querySelector('.edit-h').addEventListener('click', () => {
+      editingHabitId = h.id;
+      document.getElementById('habitName').value = h.name;
+      document.getElementById('habitCat').value = h.category;
+      document.getElementById('habitReminder').value = h.reminder || '';
+      document.getElementById('habitDesc').value = h.desc || '';
+      setSelectedHabitDays(h.days || [1,2,3,4,5,6,0]);
+      document.getElementById('habitSubmitBtn').textContent = 'Сохранить изменения';
+      document.getElementById('habitCancelBtn').style.display = 'inline-flex';
+      showToast('Редактирование привычки');
+    });
+    div.querySelector('.del-h').addEventListener('click', () => {
+      db.habits = db.habits.filter(x => x.id !== h.id);
+      if (editingHabitId === h.id) resetHabitForm();
+      saveDb(); renderHabits(); renderDashboard();
+    });
+    wrap.appendChild(div);
+  });
+
+  renderHabitHeatmap();
+}
+
+document.getElementById('heatmapHabitSelect').addEventListener('change', renderHabitHeatmap);
+
+function renderHabitHeatmap() {
+  const grid = document.getElementById('habitHeatmap365');
+  grid.innerHTML = '';
+  const hid = document.getElementById('heatmapHabitSelect').value;
+  const habit = db.habits.find(h => h.id === hid);
+  if (!habit) { grid.innerHTML = '<div class="muted">Добавь привычку, чтобы увидеть карту за год.</div>'; return; }
+
+  for (let i = -364; i <= 0; i++) {
+    const dIso = addDaysISO(i);
+    const done = !!(db.habitLogs[dIso] && db.habitLogs[dIso][habit.id] && db.habitLogs[dIso][habit.id].done);
+    const cell = document.createElement('div');
+    cell.className = `hm-cell ${done ? 'on' : ''}`;
+    cell.title = `${fmtRu(dIso)}: ${done ? 'выполнено' : 'не выполнено'}`;
+    cell.addEventListener('click', () => {
+      db.habitLogs[dIso] = db.habitLogs[dIso] || {};
+      const cur = !!(db.habitLogs[dIso][habit.id] && db.habitLogs[dIso][habit.id].done);
+      db.habitLogs[dIso][habit.id] = { done: !cur, val: !cur ? 1 : 0 };
+      saveDb(); renderHabits(); renderDashboard();
+    });
+    grid.appendChild(cell);
+  }
+}
+
+/* Manual Study Log */
+let editingStudyId = null;
+document.getElementById('studyDate').value = todayISO();
+
+function applyStudyProgressToLinks(session, deltaSign = 1) {
+  const mins = (Number(session.minutes) || 0) * deltaSign;
+  if (!mins) return;
+  if (session.taskId) {
+    const task = db.tasks.find(t => t.id === session.taskId);
+    if (task) task.actualMin = Math.max(0, (Number(task.actualMin) || 0) + mins);
+  }
+}
+
+document.getElementById('studyLogForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const date = document.getElementById('studyDate').value || todayISO();
+  const category = document.getElementById('studyCat').value;
+  const subject = document.getElementById('studySubject').value.trim();
+  const minsPart = Math.max(0, Number(document.getElementById('studyMinutes').value) || 0);
+  const hoursPart = Math.max(0, Number(document.getElementById('studyHours').value) || 0);
+  const totalMinutes = Math.round(minsPart + hoursPart * 60);
+  const taskId = document.getElementById('studyTaskSelect').value || '';
+  const note = document.getElementById('studyNote').value.trim();
+
+  if (totalMinutes <= 0) {
+    showToast('Укажите количество минут или часов');
+    return;
+  }
+
+  if (editingStudyId) {
+    const idx = db.studySessions.findIndex(x => x.id === editingStudyId);
+    if (idx !== -1) {
+      applyStudyProgressToLinks(db.studySessions[idx], -1);
+      const updated = { ...db.studySessions[idx], date, category, subject, minutes: totalMinutes, taskId, note };
+      db.studySessions[idx] = updated;
+      applyStudyProgressToLinks(updated, 1);
+    }
+    editingStudyId = null;
+    document.getElementById('studySubmitBtn').textContent = 'Сохранить учебную запись';
+    document.getElementById('studyCancelEditBtn').style.display = 'none';
+    showToast('Запись об учёбе обновлена');
+  } else {
+    const newSession = { id: 's_' + Date.now(), date, category, subject, minutes: totalMinutes, taskId, note };
+    db.studySessions.unshift(newSession);
+    applyStudyProgressToLinks(newSession, 1);
+    showToast(`Добавлено: ${totalMinutes} мин (${category})`);
+  }
+
+  document.getElementById('studySubject').value = '';
+  document.getElementById('studyMinutes').value = '30';
+  document.getElementById('studyHours').value = '0';
+  document.getElementById('studyNote').value = '';
+  saveDb(); renderAll();
+});
+
+document.getElementById('studyCancelEditBtn').addEventListener('click', () => {
+  editingStudyId = null;
+  document.getElementById('studySubject').value = '';
+  document.getElementById('studyMinutes').value = '30';
+  document.getElementById('studyHours').value = '0';
+  document.getElementById('studyNote').value = '';
+  document.getElementById('studySubmitBtn').textContent = 'Сохранить учебную запись';
+  document.getElementById('studyCancelEditBtn').style.display = 'none';
+});
+
+function renderStudySessions() {
+  const totalMin = db.studySessions.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+  document.getElementById('studyTotalBadge').textContent = `Всего: ${totalMin} мин (${(totalMin / 60).toFixed(1)} ч)`;
+
+  const wrap = document.getElementById('studySessionsList');
+  wrap.innerHTML = db.studySessions.length ? '' : '<div class="muted">Записей об учёбе пока нет.</div>';
+  db.studySessions.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'row-item';
+    div.innerHTML = `<div style="flex:1;">
+      <strong>${esc(s.subject)}</strong> <span class="badge b-pri">${esc(s.category)}</span> <strong>${s.minutes} мин</strong>
+      <div class="muted">${fmtRu(s.date)}${s.note ? ' • ' + esc(s.note) : ''}</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-secondary btn-sm edit-s">✎</button>
+      <button type="button" class="btn btn-danger btn-sm del-s">✕</button>
+    </div>`;
+
+    div.querySelector('.edit-s').addEventListener('click', () => {
+      editingStudyId = s.id;
+      document.getElementById('studyDate').value = s.date;
+      document.getElementById('studyCat').value = s.category;
+      document.getElementById('studySubject').value = s.subject;
+      document.getElementById('studyMinutes').value = s.minutes;
+      document.getElementById('studyHours').value = '0';
+      document.getElementById('studyTaskSelect').value = s.taskId || '';
+      document.getElementById('studyNote').value = s.note || '';
+      document.getElementById('studySubmitBtn').textContent = 'Сохранить изменения';
+      document.getElementById('studyCancelEditBtn').style.display = 'inline-flex';
+    });
+
+    div.querySelector('.del-s').addEventListener('click', () => {
+      applyStudyProgressToLinks(s, -1);
+      db.studySessions = db.studySessions.filter(x => x.id !== s.id);
+      saveDb(); renderAll();
+    });
+    wrap.appendChild(div);
+  });
+}
+
+/* Languages */
+let sm2Flipped = false;
+let examState = null;
+
+function syncLanguageSelects() {
+  const langs = Array.isArray(db.languages) && db.languages.length ? db.languages : DEFAULT_LANGS;
+  const opts = langs.map(l => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join('');
+  const fSel = document.getElementById('langSelectFilter');
+  const prevF = fSel.value;
+  fSel.innerHTML = '<option value="ALL">Все языки</option>' + opts;
+  if (prevF) fSel.value = prevF;
+
+  const cSel = document.getElementById('newCardLang');
+  const prevC = cSel.value;
+  cSel.innerHTML = opts;
+  if (prevC) cSel.value = prevC;
+}
+
+document.getElementById('addLangBtn').addEventListener('click', () => {
+  const inp = document.getElementById('newLangInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (!db.languages.some(l => l.code.toLowerCase() === name.toLowerCase())) {
+    db.languages.push({ code: name, name, currentCefr: 'A0', targetCefr: 'B1', grammar: 10, reading: 10, listening: 10, writing: 10 });
+    saveDb();
+  }
+  inp.value = '';
+  renderLanguages();
+});
+
+document.getElementById('addCardForm').addEventListener('submit', e => {
+  e.preventDefault();
+  db.cards.unshift({
+    id: 'c_' + Date.now(),
+    word: document.getElementById('newCardWord').value.trim(),
+    trans: document.getElementById('newCardTrans').value.trim(),
+    lang: document.getElementById('newCardLang').value,
+    ipa: document.getElementById('newCardIpa').value.trim(),
+    example: document.getElementById('newCardEx').value.trim(),
+    ease: 2.5, interval: 0, reps: 0, nextReview: todayISO(), lapses: 0, history: []
+  });
+  document.getElementById('newCardWord').value = '';
+  document.getElementById('newCardTrans').value = '';
+  document.getElementById('newCardIpa').value = '';
+  document.getElementById('newCardEx').value = '';
+  saveDb(); renderLanguages(); renderDashboard(); showToast('Карточка добавлена');
+});
+
+function getDueCards() {
+  const langFilter = document.getElementById('langSelectFilter').value;
+  const t = todayISO();
+  return db.cards.filter(c => (langFilter === 'ALL' || c.lang === langFilter) && (c.nextReview || t) <= t);
+}
+
+function renderLanguages() {
+  syncLanguageSelects();
+
+  const wotdBox = document.getElementById('wotdBox');
+  if (!db.cards.length) {
+    wotdBox.innerHTML = 'Добавьте слова в словарь, чтобы видеть слово дня из вашей базы.';
+  } else {
+    const dayIndex = Number(todayISO().replace(/-/g, '')) % db.cards.length;
+    const w = db.cards[dayIndex];
+    wotdBox.innerHTML = `<div style="font-size:1.25rem;font-weight:800;color:var(--text);">${esc(w.word)} <span class="badge b-pri">${esc(w.lang)}</span></div>
+      ${w.ipa ? `<div class="muted">${esc(w.ipa)}</div>` : ''}
+      <div style="margin-top:4px;font-weight:600;">${esc(w.trans)}</div>
+      ${w.example ? `<div class="muted" style="margin-top:4px;">«${esc(w.example)}»</div>` : ''}`;
+  }
+
+  const ldWrap = document.getElementById('langDashboardList');
+  ldWrap.innerHTML = '';
+  db.languages.forEach(l => {
+    const lCards = db.cards.filter(c => c.lang === l.code);
+    const mature = lCards.filter(c => (c.interval || 0) >= 7).length;
+    const hardCount = lCards.filter(c => (c.lapses || 0) > 0).length;
+    const lMin = db.studySessions.filter(s => s.category === l.code).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+    const row = document.createElement('div');
+    row.className = 'row-item';
+    row.innerHTML = `<div style="flex:1;">
+      <strong>${esc(l.name)}</strong> <span class="badge b-ok">${esc(l.currentCefr)} → ${esc(l.targetCefr)}</span>
+      <div class="muted">Карточек: ${lCards.length} • Закреплено (≥7д): ${mature} • Сложных: ${hardCount} • Учёба: ${lMin} мин</div>
+    </div>
+    <select class="cefr-sel" style="width:auto;padding:4px 7px;font-size:.78rem;">
+      ${['A0','A1','A2','B1','B2','C1','C2'].map(lvl => `<option value="${lvl}" ${l.currentCefr === lvl ? 'selected' : ''}>${lvl}</option>`).join('')}
+    </select>`;
+    row.querySelector('.cefr-sel').addEventListener('change', e => {
+      l.currentCefr = e.target.value;
+      saveDb(); renderLanguages();
+    });
+    ldWrap.appendChild(row);
+  });
+
+  const due = getDueCards();
+  const card = due[0];
+  if (!card) {
+    document.getElementById('sm2Front').textContent = 'Нет карточек к повторению';
+    document.getElementById('sm2Sub').textContent = 'Все слова на сегодня повторены или добавьте новые.';
+    document.getElementById('sm2Meta').textContent = '';
+  } else {
+    document.getElementById('sm2Front').textContent = sm2Flipped ? card.trans : card.word;
+    document.getElementById('sm2Sub').textContent = sm2Flipped
+      ? `${card.word}${card.ipa ? ' [' + card.ipa + ']' : ''}${card.example ? ' — ' + card.example : ''}`
+      : `${card.lang}${card.ipa ? ' • ' + card.ipa : ''}`;
+    document.getElementById('sm2Meta').textContent = `К повторению: ${due.length} • Ease: ${(card.ease || 2.5).toFixed(2)} • Интервал: ${card.interval || 0} дн.`;
+  }
+}
+
+document.getElementById('sm2Stage').addEventListener('click', () => {
+  if (!getDueCards().length) return;
+  sm2Flipped = !sm2Flipped;
+  renderLanguages();
+});
+
+document.getElementById('sm2SpeakBtn').addEventListener('click', () => {
+  const card = getDueCards()[0];
+  if (!card || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(card.word));
+});
+
+document.querySelectorAll('[data-q]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const due = getDueCards();
+    const card = due[0];
+    if (!card) return;
+    const q = Number(btn.dataset.q);
+    let ease = Number(card.ease) || 2.5;
+    let interval = Number(card.interval) || 0;
+    let reps = Number(card.reps) || 0;
+
+    if (q < 3) {
+      reps = 0; interval = 0; card.lapses = (card.lapses || 0) + 1;
+    } else {
+      if (reps === 0) interval = 1;
+      else if (reps === 1) interval = 6;
+      else interval = Math.round(interval * ease);
+      if (q === 2) interval = Math.max(1, Math.round(interval * 0.8));
+      if (q === 5) interval = Math.round(interval * 1.3);
+      reps += 1;
+    }
+
+    ease = Math.max(1.3, ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+    card.ease = ease; card.interval = interval; card.reps = reps;
+    card.nextReview = addDaysISO(interval);
+    card.history = card.history || [];
+    card.history.push({ date: todayISO(), q, interval });
+
+    sm2Flipped = false;
+    saveDb(); renderLanguages(); renderDashboard();
+  });
+});
+
+document.getElementById('langSelectFilter').addEventListener('change', () => { sm2Flipped = false; renderLanguages(); });
+document.getElementById('modeSm2Btn').addEventListener('click', () => {
+  document.getElementById('sm2Area').style.display = 'block';
+  document.getElementById('examArea').style.display = 'none';
+});
+document.getElementById('modeExamBtn').addEventListener('click', () => {
+  document.getElementById('sm2Area').style.display = 'none';
+  document.getElementById('examArea').style.display = 'block';
+  renderExamHistory();
+});
+
+document.getElementById('startExamBtn').addEventListener('click', () => {
+  const langFilter = document.getElementById('langSelectFilter').value;
+  const pool = db.cards.filter(c => langFilter === 'ALL' ? c.lang === (db.cards[0] && db.cards[0].lang) : c.lang === langFilter);
+  if (pool.length < 2) { showToast('Нужно минимум 2 карточки выбранного языка'); return; }
+  const count = Math.min(pool.length, Math.max(2, Number(document.getElementById('examCount').value) || 5));
+  const dir = document.getElementById('examDir').value;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+  examState = { questions: shuffled, pool, dir, idx: 0, correct: 0, wrong: 0, startedAt: Date.now() };
+  renderExamQuestion();
+});
+
+function renderExamQuestion() {
+  const box = document.getElementById('examQuestionBox');
+  if (!examState) { box.innerHTML = ''; return; }
+  if (examState.idx >= examState.questions.length) {
+    const sec = Math.max(1, Math.round((Date.now() - examState.startedAt) / 1000));
+    const pct = Math.round((examState.correct / examState.questions.length) * 100);
+    db.examHistory.unshift({ date: todayISO(), correct: examState.correct, wrong: examState.wrong, pct, sec });
+    saveDb();
+    box.innerHTML = `<div class="row-item"><div><strong>Экзамен завершён: ${pct}%</strong> (${examState.correct}/${examState.questions.length}) • ${sec} сек.</div></div>`;
+    examState = null; renderExamHistory(); return;
+  }
+  const qCard = examState.questions[examState.idx];
+  const isW2T = examState.dir === 'word-to-trans';
+  const promptTxt = isW2T ? qCard.word : qCard.trans;
+  const rightAns = isW2T ? qCard.trans : qCard.word;
+  const distractorPool = examState.pool.filter(x => x.id !== qCard.id).sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [qCard, ...distractorPool].sort(() => Math.random() - 0.5);
+
+  box.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">Вопрос ${examState.idx + 1}/${examState.questions.length}: ${esc(promptTxt)}</div>
+    <div class="grid-2" id="examOpts"></div>`;
+  const optsWrap = document.getElementById('examOpts');
+  options.forEach(opt => {
+    const label = isW2T ? opt.trans : opt.word;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = label;
+    b.addEventListener('click', () => {
+      if (label === rightAns) examState.correct++;
+      else { examState.wrong++; qCard.lapses = (qCard.lapses || 0) + 1; qCard.nextReview = todayISO(); }
+      examState.idx++; saveDb(); renderExamQuestion();
+    });
+    optsWrap.appendChild(b);
+  });
+}
+
+function renderExamHistory() {
+  const hWrap = document.getElementById('examHistoryList');
+  hWrap.innerHTML = db.examHistory.map(e => `<div class="row-item"><span>${fmtRu(e.date)}</span><strong>${e.pct}%</strong><span class="muted">✔ ${e.correct} / ✘ ${e.wrong} (${e.sec}с)</span></div>`).join('');
+}
+
+/* Journal */
+document.getElementById('jDate').value = todayISO();
+document.getElementById('journalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  db.journal.unshift({
+    id: 'j_' + Date.now(),
+    date: document.getElementById('jDate').value || todayISO(),
+    mood: document.getElementById('jMood').value,
+    energy: Number(document.getElementById('jEnergy').value) || 5,
+    wins: document.getElementById('jWins').value.trim(),
+    challenges: document.getElementById('jChallenges').value.trim(),
+    events: document.getElementById('jEvents').value.trim(),
+    gratitude: document.getElementById('jGratitude').value.trim(),
+    lessons: document.getElementById('jLessons').value.trim(),
+    tomorrow: document.getElementById('jTomorrow').value.trim(),
+    note: document.getElementById('jNote').value.trim()
+  });
+  document.getElementById('jNote').value = '';
+  saveDb(); renderJournal(); renderDashboard(); showToast('Запись сохранена');
+});
+
+document.getElementById('jFilterDate').addEventListener('change', renderJournal);
+document.getElementById('jSearch').addEventListener('input', renderJournal);
+
+function renderJournal() {
+  const fDate = document.getElementById('jFilterDate').value;
+  const q = document.getElementById('jSearch').value.trim().toLowerCase();
+  const list = document.getElementById('journalList');
+  const rows = db.journal.filter(j => {
+    if (fDate && j.date !== fDate) return false;
+    if (q && !`${j.note} ${j.wins} ${j.challenges} ${j.events} ${j.gratitude} ${j.lessons} ${j.tomorrow} ${j.date}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  list.innerHTML = rows.length ? '' : '<div class="muted">Записей не найдено.</div>';
+  rows.forEach(j => {
+    const div = document.createElement('div');
+    div.className = 'row-item';
+    div.innerHTML = `<div style="flex:1;">
+      <div><strong>${fmtRu(j.date)}</strong> <span class="badge ${j.mood === 'success' ? 'b-ok' : j.mood === 'fail' ? 'b-err' : 'b-pri'}">${esc(j.mood)}</span> <span class="muted">⚡ ${j.energy}/10</span></div>
+      <div style="margin-top:4px;">${esc(j.note)}</div>
+      ${j.wins ? `<div class="muted">Достижения: ${esc(j.wins)}</div>` : ''}
+      ${j.challenges ? `<div class="muted">Трудности: ${esc(j.challenges)}</div>` : ''}
+      ${j.tomorrow ? `<div class="muted">На завтра: ${esc(j.tomorrow)}</div>` : ''}
+    </div>
+    <button type="button" class="btn btn-danger btn-sm">✕</button>`;
+    div.querySelector('button').addEventListener('click', () => {
+      db.journal = db.journal.filter(x => x.id !== j.id);
+      saveDb(); renderJournal(); renderDashboard();
+    });
+    list.appendChild(div);
+  });
+}
+
+/* Analytics */
+document.querySelectorAll('.ap-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.ap-btn').forEach(x => x.className = 'btn btn-secondary btn-sm ap-btn');
+    b.className = 'btn btn-primary btn-sm ap-btn';
+    db.analyticsDays = Number(b.dataset.days) || 7;
+    saveDb(); renderAnalytics();
+  });
+});
+
+function renderAnalytics() {
+  const days = db.analyticsDays || 7;
+  const startIso = addDaysISO(-(days - 1));
+  const sessionsInWindow = db.studySessions.filter(s => s.date >= startIso);
+  const byDay = {}; const byCat = {};
+  sessionsInWindow.forEach(s => {
+    byDay[s.date] = (byDay[s.date] || 0) + (Number(s.minutes) || 0);
+    byCat[s.category] = (byCat[s.category] || 0) + (Number(s.minutes) || 0);
+  });
+
+  const dayEntries = Object.entries(byDay).sort((a, b) => a[0].localeCompare(b[0]));
+  const maxDay = Math.max(1, ...dayEntries.map(([, v]) => v));
+  document.getElementById('chartStudyDays').innerHTML = dayEntries.length
+    ? dayEntries.map(([d, m]) => `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>${fmtRu(d)}</span><span>${m} мин</span></div><div class="prog-track" style="margin:2px 0;"><div class="prog-fill" style="width:${Math.round(m / maxDay * 100)}%;"></div></div></div>`).join('')
+    : '<div class="muted">Нет учебных записей за выбранный период.</div>';
+
+  const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const maxCat = Math.max(1, ...catEntries.map(([, v]) => v));
+  document.getElementById('chartCategories').innerHTML = catEntries.length
+    ? catEntries.map(([c, m]) => `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>${esc(c)}</span><span>${m} мин</span></div><div class="prog-track" style="margin:2px 0;"><div class="prog-fill ok" style="width:${Math.round(m / maxCat * 100)}%;"></div></div></div>`).join('')
+    : '<div class="muted">Нет данных по категориям.</div>';
+
+  const habitRows = db.habits.map(h => {
+    let schedCnt = 0; let doneCnt = 0;
+    for (let i = -(days - 1); i <= 0; i++) {
+      const dIso = addDaysISO(i);
+      if (isHabitScheduledOnDate(h, dIso)) {
+        schedCnt++;
+        if (db.habitLogs[dIso] && db.habitLogs[dIso][h.id] && db.habitLogs[dIso][h.id].done) doneCnt++;
+      }
+    }
+    const pct = schedCnt ? Math.round((doneCnt / schedCnt) * 100) : 0;
+    return `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>${esc(h.name)}</span><span>${doneCnt}/${schedCnt} (${pct}%)</span></div><div class="prog-track" style="margin:2px 0;"><div class="prog-fill ok" style="width:${pct}%;"></div></div></div>`;
+  });
+  document.getElementById('chartHabits').innerHTML = habitRows.length ? habitRows.join('') : '<div class="muted">Нет привычек.</div>';
+
+  const goalRows = db.goals.map(g => {
+    const pct = getGoalProgressPct(g);
+    return `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;"><span>${esc(g.title)}</span><span>${pct}%</span></div><div class="prog-track" style="margin:2px 0;"><div class="prog-fill" style="width:${pct}%;"></div></div></div>`;
+  });
+  document.getElementById('chartGoals').innerHTML = goalRows.length ? goalRows.join('') : '<div class="muted">Нет целей.</div>';
+
+  const curPrefix = todayISO().slice(0, 7);
+  const prevDate = new Date(); prevDate.setMonth(prevDate.getMonth() - 1);
+  const prevPrefix = prevDate.toISOString().slice(0, 7);
+  const curMin = db.studySessions.filter(s => (s.date || '').startsWith(curPrefix)).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+  const prevMin = db.studySessions.filter(s => (s.date || '').startsWith(prevPrefix)).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+  const diffMin = curMin - prevMin;
+  document.getElementById('monthlyReportBox').innerHTML = `
+    <div><strong>Текущий месяц (${curPrefix}):</strong> ${curMin} мин учёбы</div>
+    <div class="muted">Прошлый месяц (${prevPrefix}): ${prevMin} мин (${diffMin >= 0 ? '+' : ''}${diffMin} мин)</div>
+    <div class="muted" style="margin-top:4px;">Слов в словаре: ${db.cards.length} • Записей дневника: ${db.journal.length}</div>
+  `;
+
+  const maxSession = db.studySessions.reduce((m, s) => Math.max(m, Number(s.minutes) || 0), 0);
+  const allDaysMins = {};
+  db.studySessions.forEach(s => { allDaysMins[s.date] = (allDaysMins[s.date] || 0) + (Number(s.minutes) || 0); });
+  const bestDayEntry = Object.entries(allDaysMins).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById('recordsBox').innerHTML = `
+    <div class="row-item"><span>🔥 Серия дней</span><strong>${calcStreak()} дн.</strong></div>
+    <div class="row-item"><span>📚 Максимум за одну запись учёбы</span><strong>${maxSession} мин</strong></div>
+    <div class="row-item"><span>⚡ Максимум учёбы за день</span><strong>${bestDayEntry ? `${bestDayEntry[1]} мин (${fmtRu(bestDayEntry[0])})` : '0 мин'}</strong></div>
+  `;
+
+  const weekKey = addDaysISO(-(new Date().getDay()));
+  const wMin = db.studySessions.filter(s => s.date >= weekKey).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+  const openTasks = db.tasks.filter(t => !t.done).length;
+  document.getElementById('weeklyReviewSummary').textContent = `С начала недели (${fmtRu(weekKey)}): ${wMin} мин учёбы • незавершённых задач: ${openTasks}.`;
+  document.getElementById('weeklyReviewNotes').value = db.weeklyReviews[weekKey] || '';
+  document.getElementById('saveReviewBtn').onclick = () => {
+    db.weeklyReviews[weekKey] = document.getElementById('weeklyReviewNotes').value;
+    saveDb(); showToast('Обзор недели сохранён');
+  };
+}
+
+/* Settings & Backup */
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), data: db }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `personal-os-${todayISO()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Экспорт JSON выполнен');
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) { showToast('Выберите файл JSON'); return; }
+  const mode = document.getElementById('importMode').value;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+      if (!payload || (!Array.isArray(payload.journal) && !Array.isArray(payload.cards) && !Array.isArray(payload.tasks) && !Array.isArray(payload.studySessions))) {
+        throw new Error('Неверная структура JSON');
+      }
+      if (!confirm(mode === 'replace' ? 'Заменить все текущие данные?' : 'Объединить с текущими данными?')) return;
+
+      const base = createEmptyState(!!db.dark);
+      if (mode === 'replace') {
+        db = { ...base, ...payload };
+      } else {
+        ['journal', 'cards', 'tasks', 'goals', 'habits', 'studySessions', 'examHistory'].forEach(k => {
+          if (Array.isArray(payload[k])) {
+            const ids = new Set((db[k] || []).map(x => x.id));
+            payload[k].forEach(item => { if (item && (!item.id || !ids.has(item.id))) db[k].push(item); });
+          }
+        });
+        ['focusByDate', 'habitLogs', 'weeklyReviews'].forEach(objKey => {
+          if (payload[objKey] && typeof payload[objKey] === 'object') {
+            db[objKey] = { ...(db[objKey] || {}), ...payload[objKey] };
+          }
+        });
+      }
+      saveDb(); renderAll(); showToast('Импорт завершён');
+    } catch (err) {
+      showToast('Ошибка импорта: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+
+document.getElementById('notifPermBtn').addEventListener('click', async () => {
+  if (!('Notification' in window)) { showToast('Notifications API не поддерживается'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    new Notification('PERSONAL OS', { body: 'Уведомления включены (работают при открытой вкладке).' });
+  } else {
+    showToast('Уведомления не разрешены');
+  }
+});
+
+function renderAll() {
+  applyTheme();
+  renderDashboard();
+  renderTasks();
+  renderGoals();
+  renderHabits();
+  renderStudySessions();
+  renderLanguages();
+  renderJournal();
+  renderAnalytics();
+}
+
+renderAll();
+</script>
+</body>
+</html>
